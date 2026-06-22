@@ -2,7 +2,14 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+
+// Lấy instance pool cũ từ file db.js
 const pool = require("./db");
+
+// BẮT BUỘC: Cấu hình SSL cho đối tượng pool khi chạy trên môi trường Render (production)
+if (process.env.NODE_ENV === "production" && pool.options) {
+  pool.options.ssl = { rejectUnauthorized: false };
+}
 
 const app = express();
 
@@ -279,8 +286,6 @@ app.get("/api/test-insert", async (req, res) => {
 });
 
 // ============== FRONTEND BUILD ==============
-// Sau khi build React, backend sẽ phục vụ web từ frontend/dist
-
 const frontendDistPath = path.join(__dirname, "../frontend/dist");
 app.use(express.static(frontendDistPath));
 
@@ -293,7 +298,6 @@ const PORT = process.env.PORT || 10000;
 initDb()
   .then(() => {
     app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Server dang chay tai cong ${PORT}`);
       console.log(`Server dang chay tai cong ${PORT}`);
       console.log("Render service is live");
     });
